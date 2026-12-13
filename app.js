@@ -47,7 +47,7 @@ const T = {
     allergy: 'Foods you cannot eat (allergies)', allergyHint: 'Optional',
     addToOrder: 'Add to order',
     swipe: 'Swipe or tap the arrows to see more', prevPkg: 'Previous package', nextPkg: 'Next package', payHalfShort: 'Pay half ({a}) to start, the rest on the first delivery.',
-    yourOrder: 'Your order', empty: 'Your order is empty.', browse: 'See the menu',
+    yourOrder: 'Your order', deliveryDetails: 'Delivery details', haveCode: 'Have a discount code?', bill: 'Your bill', empty: 'Your order is empty.', browse: 'See the menu',
     remove: 'Remove', starts: 'Starts {d}',
     details: 'Your details', name: 'Your name', phone: 'Phone number', phoneHint: 'We call this number if we need to.',
     area: 'Area', chooseArea: 'Choose your area', address: 'Full address', addressHint: 'House, road, block, flat, and a landmark',
@@ -94,7 +94,7 @@ const T = {
     allergy: 'যেসব খাবার খেতে পারেন না (অ্যালার্জি)', allergyHint: 'ঐচ্ছিক',
     addToOrder: 'অর্ডারে যোগ করুন',
     swipe: 'আরও দেখতে সোয়াইপ করুন বা তীরে চাপুন', prevPkg: 'আগের প্যাকেজ', nextPkg: 'পরের প্যাকেজ', payHalfShort: 'শুরু করতে অর্ধেক ({a}) দিন, বাকিটা প্রথম ডেলিভারিতে।',
-    yourOrder: 'আপনার অর্ডার', empty: 'আপনার অর্ডারে এখনো কিছু নেই।', browse: 'মেনু দেখুন',
+    yourOrder: 'আপনার অর্ডার', deliveryDetails: 'ডেলিভারির তথ্য', haveCode: 'ডিসকাউন্ট কোড আছে?', bill: 'আপনার বিল', empty: 'আপনার অর্ডারে এখনো কিছু নেই।', browse: 'মেনু দেখুন',
     remove: 'বাদ দিন', starts: 'শুরু {d}',
     details: 'আপনার তথ্য', name: 'আপনার নাম', phone: 'ফোন নম্বর', phoneHint: 'দরকার হলে আমরা এই নম্বরে ফোন করব।',
     area: 'এলাকা', chooseArea: 'এলাকা বেছে নিন', address: 'পুরো ঠিকানা', addressHint: 'বাড়ি, রোড, ব্লক, ফ্ল্যাট এবং কাছের কোনো চিহ্ন',
@@ -383,8 +383,8 @@ function renderDeck(enter) {
     <div class="deck-top"><span class="deck-hint">${esc(t('swipe'))}</span>
       <button class="x" type="button" data-act="close" aria-label="${esc(t('close'))}">×</button></div>
     <div class="stack">
-      <div class="ghost g2 ${pkgColor(deckIdx + 2)}" aria-hidden="true"></div>
-      <div class="ghost g1 ${pkgColor(deckIdx + 1)}" aria-hidden="true"></div>
+      <div class="deck-back g2 ${pkgColor(deckIdx + 2)}" aria-hidden="true"></div>
+      <div class="deck-back g1 ${pkgColor(deckIdx + 1)}" aria-hidden="true"></div>
       ${deckCard(p, deckIdx)}
     </div>
     <div class="deck-nav">
@@ -469,6 +469,25 @@ $('#pkgDlg').addEventListener('keydown', e => {
 });
 
 /* ---------- cart and checkout ---------- */
+const ICONS = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  pin: '<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  wallet: '<path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',
+  tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  note: '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  bowl: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c1-2 3-2 4 0M13 6c1-2 3-2 4 0"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'
+};
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+let codeOpen = false, enterAnim = false;
+const doneSeen = {};
+
 function lineHtml(l) {
   const p = find(l); if (!p) return '';
   const sub = [];
@@ -476,30 +495,45 @@ function lineHtml(l) {
     sub.push(t('starts', { d: dayName(fromYmd(l.start)) }));
     if (l.custom) sub.push([l.custom.goal && t({ 'Lose weight': 'goalLose', 'Build muscle': 'goalMuscle', 'Stay healthy': 'goalHealthy' }[l.custom.goal]), l.custom.kcal && t('kcal', { n: num(l.custom.kcal) }), l.custom.allergy].filter(Boolean).join(' · '));
   }
-  const price = hasPrice(p) ? tk(p.price * l.qty) : t('priceCall');
-  const soft = hasPrice(p) ? '' : ' soft';
-  const ctl = l.kind === 'item'
-    ? `<span class="step"><button type="button" data-act="dec" data-id="${esc(l.id)}" aria-label="−">−</button><span>${esc(num(l.qty))}</span><button type="button" data-act="inc" data-id="${esc(l.id)}" aria-label="+">+</button></span>`
-    : `<span></span>`;
-  return `<div class="line"><div><b>${esc(L(p, 'name'))}</b>${sub.map(s => `<small>${esc(s)}</small>`).join('')}</div><div class="lp${soft}">${esc(price)}</div>
-    <div class="ctl">${ctl}<button class="link" type="button" data-act="remove" data-key="${esc(l.key)}">${esc(t('remove'))}</button></div></div>`;
+  const pi = l.kind === 'package' ? DATA.packages.indexOf(p) : -1;
+  const tile = l.kind === 'package'
+    ? `<span class="tile ${pkgColor(pi)}">${p.days ? `<b>${esc(num(p.days))}</b><small>${esc(t('days', { n: '' }).trim())}</small>` : '<b>✺</b>'}</span>`
+    : `<span class="tile food">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ic('bowl')}</span>`;
+  const price = hasPrice(p) ? `<b class="lp">${esc(tk(p.price * l.qty))}</b>` : `<span class="lp soft">${esc(t('priceCall'))}</span>`;
+  const qty = l.kind === 'item'
+    ? `<span class="step sm"><button type="button" data-act="dec" data-id="${esc(l.id)}" aria-label="−">−</button><span>${esc(num(l.qty))}</span><button type="button" data-act="inc" data-id="${esc(l.id)}" aria-label="+">+</button></span>` : '';
+  return `<div class="line">${tile}
+    <div class="lmain"><div class="ltop"><b class="lname">${esc(L(p, 'name'))}</b>${price}</div>
+      ${sub.map(s => `<small>${esc(s)}</small>`).join('')}
+      <div class="lctl">${qty}<button class="trash" type="button" data-act="remove" data-key="${esc(l.key)}" aria-label="${esc(t('remove'))}: ${esc(L(p, 'name'))}">${ic('trash')}</button></div></div></div>`;
 }
 
-function field(name, label, input, hint) {
-  return `<label class="f">${esc(label)}${hint ? `<small>${esc(hint)}</small>` : ''}${input}${errors[name] ? `<div class="err">${esc(errors[name])}</div>` : ''}</label>`;
+const err = n => errors[n] ? `<div class="err">${esc(errors[n])}</div>` : '';
+const bad = n => errors[n] ? ' bad' : '';
+function inp(name, label, icon, input, hint) {
+  return `<label class="f">${esc(label)}${hint ? `<small>${esc(hint)}</small>` : ''}<span class="inp${bad(name)}">${ic(icon)}${input}</span>${err(name)}</label>`;
 }
-const cls = n => errors[n] ? ' class="bad"' : '';
+const pick = (k, v, label, extra = '') => `<button type="button" class="pick${F[k] === v ? ' on' : ''}" data-act="set" data-k="${k}" data-v="${esc(v)}" aria-pressed="${F[k] === v}"${extra}>${label}</button>`;
+
+function stepHead(n, icon, title, done, sub = '') {
+  const pop = done && !doneSeen[n] ? ' pop' : '';
+  doneSeen[n] = done;
+  return `<div class="step-h"><span class="step-ic${done ? ' is-done' + pop : ''}">${done ? ic('check') : ic(icon)}</span><div><h3>${esc(title)}</h3>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;
+}
 
 function renderCart() {
   const dlg = $('#cartDlg');
-  const head = `<div class="dlg-head"><h2 id="cartDlgTitle">${esc(lastOrder ? t('thanks') : t('yourOrder'))}</h2><button class="x" type="button" data-act="close" aria-label="${esc(t('close'))}">×</button></div>`;
+  const n = cart.reduce((a, l) => a + l.qty, 0);
+  const head = `<div class="dlg-head"><div><h2 id="cartDlgTitle">${esc(lastOrder ? t('thanks') : t('yourOrder'))}</h2>${!lastOrder && n ? `<small class="hsub">${esc(n === 1 ? t('oneItem') : t('nItems', { n: num(n) }))}</small>` : ''}</div><button class="x" type="button" data-act="close" aria-label="${esc(t('close'))}">×</button></div>`;
   if (lastOrder) { dlg.innerHTML = head + doneHtml(); return; }
   if (!cart.length) {
-    dlg.innerHTML = head + `<div class="dlg-body"><p class="empty">${esc(t('empty'))}</p><button class="btn full" type="button" data-act="close">${esc(t('browse'))}</button></div>`;
+    dlg.innerHTML = head + `<div class="dlg-body empty-state">${ic('bowl', 'big')}<p>${esc(t('empty'))}</p><button class="btn" type="button" data-act="close">${esc(t('browse'))}</button></div>`;
     return;
   }
-  const S = totals();
-  const items = hasItems(), pkgs = hasPkgs();
+  const S = totals(), items = hasItems(), pkgs = hasPkgs();
+  const phoneOk = /^01[3-9]\d{8}$/.test(String(F.phone || '').replace(/[\s-]/g, '').replace(/^\+?88/, ''));
+  const detailsDone = !!(String(F.name || '').trim() && phoneOk && F.area && String(F.address || '').trim());
+  let stepNo = 1;
 
   let when = '';
   if (items) {
@@ -507,65 +541,71 @@ function renderCart() {
     if (!ds.some(d => ymd(d) === F.day)) F.day = ds[0] ? ymd(ds[0]) : '';
     const sl = F.day ? slots(F.day) : [];
     if (!sl.some(s => s.key === F.slot)) F.slot = sl[0] ? sl[0].key : '';
-    when = `<div class="sec"><h3>${esc(t('when'))}</h3><div class="two">
-      ${field('day', t('day'), `<select name="day" data-rerender${cls('day')}>${ds.map(d => `<option value="${ymd(d)}"${ymd(d) === F.day ? ' selected' : ''}>${esc(dayName(d))}</option>`).join('')}</select>`)}
-      ${field('slot', t('time'), sl.length ? `<select name="slot"${cls('slot')}>${C.meals.map(m => {
-        const g = sl.filter(s => s.meal === m.id); if (!g.length) return '';
-        return `<optgroup label="${esc(t(m.id))}">${g.map(s => `<option value="${s.key}"${s.key === F.slot ? ' selected' : ''}>${esc(timeName(s.at))}</option>`).join('')}</optgroup>`;
-      }).join('')}</select>` : `<div class="err">${esc(t('noSlots'))}</div>`)}
-    </div></div>`;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const dayChip = d => {
+      const diff = Math.round((d - today) / 864e5);
+      const top = diff === 0 ? t('today') : diff === 1 ? t('tomorrow') : d.toLocaleDateString(loc(), { weekday: 'short' });
+      return pick('day', ymd(d), `<small>${esc(top)}</small><b>${esc(d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' }))}</b>`, ' data-day');
+    };
+    stepNo++;
+    when = `<section class="card-step">${stepHead(2, 'clock', t('when'), !!F.slot)}
+      <div class="days">${ds.map(dayChip).join('')}</div>
+      ${sl.length ? C.meals.map(m => { const g = sl.filter(s => s.meal === m.id); return g.length ? `<div class="meal"><span class="meal-name">${esc(t(m.id))}</span><div class="times">${g.map(s => pick('slot', s.key, esc(timeName(s.at)))).join('')}</div></div>` : ''; }).join('') : `<div class="err">${esc(t('noSlots'))}</div>`}
+      ${err('slot')}</section>`;
   }
 
   const w = C.wallet.name;
+  const walletSteps = a => `<ol class="paysteps"><li>${esc(t('step1', { w }))}</li><li>${esc(t('step2', { n: C.wallet.number }))}</li><li>${esc(t('step3', { a: tk(a) }))}</li><li>${esc(t('step4'))}</li></ol>
+    ${inp('txn', t('txn'), 'receipt', `<input type="text" name="txn" value="${esc(F.txn || '')}" autocomplete="off">`, t('txnHint'))}`;
   let pay = '';
   if (pkgs && S.advance > 0) {
-    pay = `<div class="paybox"><b>${esc(t('payHalf', { w, a: tk(S.advance) }))}</b>
-      <ol><li>${esc(t('step1', { w }))}</li><li>${esc(t('step2', { n: C.wallet.number }))}</li><li>${esc(t('step3', { a: tk(S.advance) }))}</li><li>${esc(t('step4'))}</li></ol>
-      <div style="margin-top:6px">${esc(t('payRest', { a: tk(S.rest) }))}</div></div>
-      ${field('txn', t('txn'), `<input type="text" name="txn" value="${esc(F.txn || '')}" autocomplete="off">`, t('txnHint'))}`;
+    pay = `<div class="paybox"><b>${esc(t('payHalf', { w, a: tk(S.advance) }))}</b><div>${esc(t('payRest', { a: tk(S.rest) }))}</div></div>${walletSteps(S.advance)}`;
   } else {
     if (!['cod', 'wallet'].includes(F.pay)) F.pay = 'cod';
-    pay = (pkgs ? `<div class="paybox" style="margin:0 0 10px">${esc(t('priceCall'))}</div>` : '') + (!items ? '' : `<div class="radios">
-      <label class="radio"><input type="radio" name="pay" value="cod" data-rerender${F.pay === 'cod' ? ' checked' : ''}><span>${esc(t('cod'))}</span></label>
-      <label class="radio"><input type="radio" name="pay" value="wallet" data-rerender${F.pay === 'wallet' ? ' checked' : ''}><span>${esc(w)}</span></label></div>
-      ${F.pay === 'wallet' ? `<div class="paybox"><ol><li>${esc(t('step1', { w }))}</li><li>${esc(t('step2', { n: C.wallet.number }))}</li><li>${esc(t('step3', { a: tk(S.total) }))}</li><li>${esc(t('step4'))}</li></ol></div>
-      ${field('txn', t('txn'), `<input type="text" name="txn" value="${esc(F.txn || '')}" autocomplete="off">`, t('txnHint'))}` : ''}`);
+    pay = (pkgs ? `<div class="paybox">${esc(t('priceCall'))}</div>` : '') + (!items ? '' : `<div class="paypick">
+      ${pick('pay', 'cod', `${ic('cash')}<span>${esc(t('cod'))}</span>`)}
+      ${pick('pay', 'wallet', `${ic('wallet')}<span>${esc(w)}</span>`)}</div>
+      ${F.pay === 'wallet' ? walletSteps(S.total) : ''}`);
   }
+  const payNo = ++stepNo;
 
-  dlg.innerHTML = head + `<div class="dlg-body">
+  dlg.innerHTML = head + `<div class="dlg-body${enterAnim ? ' enter' : ''}">
     <div class="lines">${cart.map(lineHtml).join('')}</div>
 
-    <div class="sec"><h3>${esc(t('details'))}</h3>
-      ${field('name', t('name'), `<input type="text" name="name" value="${esc(F.name || '')}" autocomplete="name"${cls('name')}>`)}
-      ${field('phone', t('phone'), `<input type="tel" name="phone" value="${esc(F.phone || '')}" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX"${cls('phone')}>`, t('phoneHint'))}
-      ${field('area', t('area'), `<select name="area"${cls('area')}><option value="">${esc(t('chooseArea'))}</option>${C.areas.map(a => `<option value="${esc(a.en)}"${F.area === a.en ? ' selected' : ''}>${esc(a[lang] || a.en)}</option>`).join('')}</select>`)}
-      ${field('address', t('address'), `<textarea name="address" autocomplete="street-address"${cls('address')}>${esc(F.address || '')}</textarea>`, t('addressHint'))}
-    </div>
+    <section class="card-step">${stepHead(1, 'pin', t('deliveryDetails'), detailsDone)}
+      ${inp('name', t('name'), 'user', `<input type="text" name="name" value="${esc(F.name || '')}" autocomplete="name">`)}
+      ${inp('phone', t('phone'), 'phone', `<input type="tel" name="phone" value="${esc(F.phone || '')}" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX">`, t('phoneHint'))}
+      <div class="f">${esc(t('area'))}</div>
+      <div class="areas${bad('area')}" id="areaPick">${C.areas.map(a => pick('area', a.en, esc(a[lang] || a.en))).join('')}</div>${err('area')}
+      ${inp('address', t('address'), 'home', `<textarea name="address" rows="2" autocomplete="street-address">${esc(F.address || '')}</textarea>`, t('addressHint'))}
+    </section>
     ${when}
-    <div class="sec">
-      ${field('notes', t('notes'), `<textarea name="notes">${esc(F.notes || '')}</textarea>`, t('optional'))}
-      <label class="f">${esc(t('codeLabel'))}</label>
-      <div class="codebox"><input type="text" name="code" value="${esc(code ? code.code : (F.code || ''))}" autocomplete="off" aria-label="${esc(t('codeLabel'))}"${code ? ' readonly' : ''}>
-        ${code ? `<button class="btn ghost" type="button" data-act="uncode">${esc(t('codeRemove'))}</button>` : `<button class="btn ghost" type="button" data-act="code">${esc(t('apply'))}</button>`}</div>
-      ${codeMsg ? `<div class="${code ? 'ok' : 'err'}">${esc(codeMsg)}</div>` : ''}
-    </div>
+    <section class="card-step">${stepHead(payNo, 'wallet', t('howPay'), true)}${pay}</section>
 
-    <div class="sec"><div class="sum">
+    <section class="card-step quiet">
+      ${inp('notes', t('notes'), 'note', `<textarea name="notes" rows="2">${esc(F.notes || '')}</textarea>`, t('optional'))}
+      ${code ? `<div class="codeok">${ic('tag')}<span><b>${esc(code.code)}</b> · ${esc(t('codeOk'))}</span><button class="linkbtn" type="button" data-act="uncode">${esc(t('codeRemove'))}</button></div>`
+        : codeOpen || codeMsg ? `<label class="f">${esc(t('codeLabel'))}</label><div class="codebox"><span class="inp">${ic('tag')}<input type="text" name="code" value="${esc(F.code || '')}" autocomplete="off" aria-label="${esc(t('codeLabel'))}"></span><button class="btn" type="button" data-act="code">${esc(t('apply'))}</button></div>${codeMsg ? `<div class="err">${esc(codeMsg)}</div>` : ''}`
+        : `<button class="linkbtn codeopen" type="button" data-act="codeopen">${ic('tag')} ${esc(t('haveCode'))}</button>`}
+    </section>
+
+    <div class="receipt">
+      <div class="rc-h">${ic('receipt')}<b>${esc(t('bill'))}</b></div>
       ${S.items ? `<div><span>${esc(t('food'))}</span><span>${esc(tk(S.items))}</span></div>` : ''}
       ${S.pkgs ? `<div><span>${esc(t('packages'))}</span><span>${esc(tk(S.pkgs))}</span></div>` : ''}
       ${S.discount ? `<div class="minus"><span>${esc(t('discount'))} (${esc(code.code)})</span><span>−${esc(tk(S.discount))}</span></div>` : ''}
       <div><span>${esc(t('delivery'))}</span><span>${S.fee ? esc(tk(S.fee)) : esc(t('included'))}</span></div>
       <div class="tot"><span>${esc(t('total'))}</span><span>${esc(tk(S.total))}${S.unpriced ? ' +' : ''}</span></div>
-    </div></div>
-
-    <div class="sec"><h3>${esc(t('howPay'))}</h3>${pay}</div>
-
-    ${Object.keys(errors).length ? `<p class="err" style="margin-top:16px">${esc(t('eFix'))}</p>` : ''}
-    <button class="btn tomato full" type="button" data-act="place" style="margin-top:18px;min-height:56px;font-size:18px"${placing ? ' disabled' : ''}>${esc(placing ? t('placing') : t('place'))} · ${esc(tk(S.total))}</button>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    ${Object.keys(errors).length ? `<p class="err">${esc(t('eFix'))}</p>` : ''}
+    <button class="btn tomato full place" type="button" data-act="place"${placing ? ' disabled' : ''}><span>${esc(placing ? t('placing') : t('place'))}</span><span class="pl-amt">${esc(tk(S.total))}</span></button>
   </div>`;
+  enterAnim = false;
 }
 
-function openCart() { renderCart(); const d = $('#cartDlg'); if (!d.open) d.showModal(); d.scrollTop = 0; }
+function openCart() { enterAnim = true; codeOpen = false; renderCart(); const d = $('#cartDlg'); if (!d.open) d.showModal(); d.scrollTop = 0; }
 
 function validate() {
   errors = {};
@@ -635,7 +675,7 @@ async function place() {
   if (placing) return;
   if (!validate()) {
     renderCart();
-    const bad = $('#cartDlg .bad'); if (bad) { bad.scrollIntoView({ block: 'center' }); bad.focus({ preventScroll: true }); }
+    const b = $('#cartDlg .bad'); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); const f = b.querySelector('input,textarea'); if (f) f.focus({ preventScroll: true }); }
     return;
   }
   placing = true; renderCart();
@@ -666,6 +706,8 @@ document.addEventListener('click', e => {
   else if (act === 'close') b.closest('dialog').close();
   else if (act === 'remove') { const l = cart.find(x => x.key === b.dataset.key); cart = cart.filter(x => x !== l); save(); renderCartBar(); if (l && l.kind === 'item') refreshQty(l.id); renderCart(); }
   else if (act === 'code') { const c = validCode(F.code || ''); code = c; codeMsg = c ? t('codeOk') : t('codeBad'); renderCart(); }
+  else if (act === 'set') { const k = b.dataset.k; F[k] = b.dataset.v; delete errors[k]; save(); renderCart(); }
+  else if (act === 'codeopen') { codeOpen = true; renderCart(); const ci = $('#cartDlg input[name=code]'); if (ci) ci.focus(); }
   else if (act === 'uncode') { code = null; codeMsg = ''; F.code = ''; save(); renderCart(); }
   else if (act === 'place') place();
   else if (act === 'new') { lastOrder = null; errors = {}; $('#cartDlg').close(); }
@@ -674,7 +716,7 @@ document.addEventListener('click', e => {
 $('#cartDlg').addEventListener('input', e => {
   const n = e.target.name; if (!n || !(n in { name: 1, phone: 1, area: 1, address: 1, day: 1, slot: 1, notes: 1, code: 1, txn: 1, pay: 1 })) return;
   F[n] = e.target.value;
-  if (errors[n]) { delete errors[n]; e.target.classList.remove('bad'); const er = e.target.parentElement.querySelector('.err'); if (er) er.remove(); }
+  if (errors[n]) { delete errors[n]; const w = e.target.closest('.inp'); if (w) w.classList.remove('bad'); const er = e.target.closest('label') && e.target.closest('label').querySelector('.err'); if (er) er.remove(); }
   save();
   if (e.target.hasAttribute('data-rerender')) renderCart();
 });
