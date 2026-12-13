@@ -11,7 +11,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,"Hind Siliguri",system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,"Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
 html:lang(bn) body{font-family:"Hind Siliguri",Archivo,system-ui,sans-serif}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -183,6 +183,7 @@ html:lang(bn) .cat-h h3{font-size:22px;text-transform:none;font-stretch:100%}
 
 /* footer */
 .foot{margin-top:64px;padding:40px 0;background:var(--forest);color:#fff}
+body:has(.cartbar:not([hidden])) .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .foot-big{font-weight:900;font-stretch:65%;text-transform:uppercase;font-size:clamp(46px,12vw,110px);line-height:.85;margin:0 0 20px}
 .foot-big span{color:var(--lime)}
 .foot .links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
