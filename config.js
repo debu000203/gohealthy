@@ -1,7 +1,7 @@
 // Shop settings. Lines marked TO CONFIRM still need checking before launch.
 window.SITE = {
   // true shows a "sample menu" note at the top. Set to false at launch.
-  preview: true,
+  preview: false,
 
   name: 'GO HEALTHY',
   tagline: { en: 'Eat Smart. Live Healthy.', bn: 'স্মার্ট খান। সুস্থ থাকুন।' },
