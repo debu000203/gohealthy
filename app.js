@@ -252,7 +252,7 @@ function renderPackages() {
       <div class="pkg-meta">${L(p, 'meals') ? `<span>${esc(L(p, 'meals'))}</span>` : ''}${p.kcal ? `<span>${esc(t('kcal', { n: num(p.kcal) }))}</span>` : ''}</div>
       <div class="pkg-foot">
         ${hasPrice(p) ? `<span class="price">${esc(tk(p.price))}</span>` : `<span class="price soft">${esc(p.custom ? t('priceCall') : t('priceSoon'))}</span>`}
-        <button class="go" type="button" data-act="pkg" data-id="${esc(p.id)}" aria-label="${esc(t('choose'))}: ${esc(L(p, 'name'))}">${arrow}</button>
+        <button class="go" type="button" data-act="pkg" data-id="${esc(p.id)}" aria-label="${esc(t('choose'))}: ${esc(L(p, 'name'))}"><span>${esc(t('choose'))}</span>${arrow}</button>
       </div></article>`).join('');
   observe();
 }
@@ -547,7 +547,8 @@ async function place() {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
+  const b = e.target.closest('[data-act]');
+  if (!b) { const card = e.target.closest('.pkg'); if (card) card.querySelector('[data-act=pkg]').click(); return; }
   const id = b.dataset.id, act = b.dataset.act;
   if (act === 'lang') { lang = lang === 'bn' ? 'en' : 'bn'; store.set('gh-lang', lang); renderAll(); if ($('#cartDlg').open) renderCart(); }
   else if (act === 'inc' || act === 'dec') { const inDlg = !!b.closest('#cartDlg'); if (act === 'inc' && !inDlg) setTimeout(() => fly(document.querySelector('#q-' + CSS.escape(id) + ' .step') || b), 0); changeQty(id, act === 'inc' ? 1 : -1); if (inDlg) renderCart(); }
