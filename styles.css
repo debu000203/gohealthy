@@ -450,3 +450,30 @@ html:lang(bn) .meal-name{text-transform:none;letter-spacing:0;font-size:14px}
 /* entrance */
 .enter > *{animation:fadeUp .5s var(--ease) both}
 .enter > :nth-child(2){animation-delay:.06s}.enter > :nth-child(3){animation-delay:.12s}.enter > :nth-child(4){animation-delay:.18s}.enter > :nth-child(5){animation-delay:.24s}.enter > :nth-child(6){animation-delay:.3s}
+
+/* ---------- order rows v2 ---------- */
+.line{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px;border-radius:20px;background:var(--card);border:1.5px solid var(--line)}
+.lmain{min-width:0;display:flex;flex-direction:column;gap:4px}
+.lname{font-weight:700;line-height:1.25;font-size:16.5px}
+.lmain > small{color:var(--muted);font-size:13.5px}
+.lside{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;align-self:stretch;gap:8px}
+.lside .lp{font-weight:850;font-size:17px;white-space:nowrap}
+.lside .lp.soft{font-size:12.5px;font-weight:600;white-space:normal;text-align:right;max-width:7.5em;line-height:1.25;opacity:.8}
+.lqty{margin-top:4px}
+.line.pk{border:2px solid var(--forest);position:relative;overflow:hidden}
+.line.pk.c2{color:#fff}
+.seal{width:62px;height:62px;border-radius:50%;background:var(--forest);color:var(--lime);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg);flex:none;line-height:.8;box-shadow:0 0 0 4px rgba(18,63,41,.12)}
+.c2 .seal{background:var(--lime);color:var(--forest);box-shadow:0 0 0 4px rgba(214,240,106,.18)}
+.seal b{font-size:30px;font-weight:900;font-stretch:62%}
+.seal small{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+html:lang(bn) .seal small{font-size:11px;letter-spacing:0}
+.lmeta{display:flex;flex-direction:column;gap:3px;font-size:13.5px;opacity:.85}
+.lmeta span{display:flex;align-items:center;gap:6px;line-height:1.3}
+.lmeta .i{width:15px;height:15px;flex:none}
+.line.pk .trash{border-color:rgba(18,63,41,.3);color:inherit;background:rgba(255,255,255,.35)}
+.line.pk.c2 .trash{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.line.pk .trash:hover{color:var(--danger);background:#fff;border-color:var(--danger)}
+.line .tile.food{width:56px;height:56px;border-radius:16px}
+.line.pk.c0{background:var(--lime)}.line.pk.c1{background:var(--card)}.line.pk.c2{background:var(--forest)}.line.pk.c3{background:var(--tomato-soft)}
+.lside .lp.soft{max-width:6.5em}
+.line .seal small{color:inherit;display:block}
