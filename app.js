@@ -482,7 +482,8 @@ const ICONS = {
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   bowl: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c1-2 3-2 4 0M13 6c1-2 3-2 4 0"/>',
-  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
 };
 const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 let codeOpen = false, enterAnim = false;
@@ -490,22 +491,24 @@ const doneSeen = {};
 
 function lineHtml(l) {
   const p = find(l); if (!p) return '';
-  const sub = [];
-  if (l.kind === 'package') {
-    sub.push(t('starts', { d: dayName(fromYmd(l.start)) }));
-    if (l.custom) sub.push([l.custom.goal && t({ 'Lose weight': 'goalLose', 'Build muscle': 'goalMuscle', 'Stay healthy': 'goalHealthy' }[l.custom.goal]), l.custom.kcal && t('kcal', { n: num(l.custom.kcal) }), l.custom.allergy].filter(Boolean).join(' · '));
-  }
-  const pi = l.kind === 'package' ? DATA.packages.indexOf(p) : -1;
-  const tile = l.kind === 'package'
-    ? `<span class="tile ${pkgColor(pi)}">${p.days ? `<b>${esc(num(p.days))}</b><small>${esc(t('days', { n: '' }).trim())}</small>` : '<b>✺</b>'}</span>`
-    : `<span class="tile food">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ic('bowl')}</span>`;
+  const name = esc(L(p, 'name'));
   const price = hasPrice(p) ? `<b class="lp">${esc(tk(p.price * l.qty))}</b>` : `<span class="lp soft">${esc(t('priceCall'))}</span>`;
-  const qty = l.kind === 'item'
-    ? `<span class="step sm"><button type="button" data-act="dec" data-id="${esc(l.id)}" aria-label="−">−</button><span>${esc(num(l.qty))}</span><button type="button" data-act="inc" data-id="${esc(l.id)}" aria-label="+">+</button></span>` : '';
-  return `<div class="line">${tile}
-    <div class="lmain"><div class="ltop"><b class="lname">${esc(L(p, 'name'))}</b>${price}</div>
-      ${sub.map(s => `<small>${esc(s)}</small>`).join('')}
-      <div class="lctl">${qty}<button class="trash" type="button" data-act="remove" data-key="${esc(l.key)}" aria-label="${esc(t('remove'))}: ${esc(L(p, 'name'))}">${ic('trash')}</button></div></div></div>`;
+  const trash = `<button class="trash" type="button" data-act="remove" data-key="${esc(l.key)}" aria-label="${esc(t('remove'))}: ${name}">${ic('trash')}</button>`;
+  if (l.kind === 'package') {
+    const pi = DATA.packages.indexOf(p);
+    const meta = [`<span>${ic('calendar')}${esc(t('starts', { d: dayName(fromYmd(l.start)) }))}</span>`];
+    if (L(p, 'meals')) meta.push(`<span>${ic('bowl')}${esc(L(p, 'meals'))}</span>`);
+    if (l.custom) meta.push(`<span>${ic('note')}${esc([l.custom.goal && t({ 'Lose weight': 'goalLose', 'Build muscle': 'goalMuscle', 'Stay healthy': 'goalHealthy' }[l.custom.goal]), l.custom.kcal && t('kcal', { n: num(l.custom.kcal) }), l.custom.allergy].filter(Boolean).join(' · '))}</span>`);
+    return `<div class="line pk ${pkgColor(pi)}">
+      <span class="seal">${p.days ? `<b>${esc(num(p.days))}</b><small>${esc(t('days', { n: '' }).trim())}</small>` : '<b>✺</b>'}</span>
+      <div class="lmain"><b class="lname">${name}</b><div class="lmeta">${meta.join('')}</div></div>
+      <div class="lside">${price}${trash}</div></div>`;
+  }
+  const qty = `<span class="step sm"><button type="button" data-act="dec" data-id="${esc(l.id)}" aria-label="−">−</button><span>${esc(num(l.qty))}</span><button type="button" data-act="inc" data-id="${esc(l.id)}" aria-label="+">+</button></span>`;
+  return `<div class="line fd">
+    <span class="tile food">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ic('bowl')}</span>
+    <div class="lmain"><b class="lname">${name}</b>${hasPrice(p) && l.qty > 1 ? `<small>${esc(tk(p.price))} × ${esc(num(l.qty))}</small>` : ''}<div class="lqty">${qty}</div></div>
+    <div class="lside">${price}${trash}</div></div>`;
 }
 
 const err = n => errors[n] ? `<div class="err">${esc(errors[n])}</div>` : '';
