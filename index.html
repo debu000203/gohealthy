@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GO HEALTHY | Healthy meals delivered</title>
+<meta name="description" content="Fresh, healthy meals and meal packages delivered in Banani, Gulshan and Baridhara.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123f29">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="banner" class="banner" hidden></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="GO HEALTHY">
+      <span class="mark" aria-hidden="true">GH</span>
+      <span class="brand-name" id="brandName">GO HEALTHY</span>
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#packages" data-nav="packages" id="navPackages"></a>
+      <a href="#menu" data-nav="menu" id="navMenu"></a>
+    </nav>
+    <button class="lang" id="langBtn" type="button" data-act="lang"></button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="heroTitle"></h1>
+      <p class="hero-sub" id="heroSub"></p>
+      <div class="hero-cta">
+        <a class="btn lime" href="#packages" id="ctaPackages"></a>
+        <a class="btn line" href="#menu" id="ctaMenu"></a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg class="badge" viewBox="0 0 200 200">
+        <defs><path id="ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+        <text><textPath href="#ring" id="ringText"></textPath></text>
+      </svg>
+      <svg class="bowl" viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r="146" fill="#f4efe2"/>
+        <circle cx="150" cy="150" r="128" fill="#fffaf0"/>
+        <circle cx="150" cy="150" r="118" fill="#e9f3d6"/>
+        <g fill="#5fa847"><path d="M70 120c20-30 60-34 70-10-24 6-46 20-70 10z"/><path d="M96 200c-6-34 22-58 46-46-12 20-22 40-46 46z"/><path d="M180 70c30 2 50 30 36 50-18-12-32-28-36-50z"/><path d="M120 92c14-20 40-20 48-4-16 4-32 10-48 4z"/></g>
+        <g fill="#3f8a34"><path d="M150 230c10-28 42-36 58-18-18 12-36 20-58 18z"/><path d="M60 170c4-24 30-34 46-22-14 12-28 22-46 22z"/></g>
+        <g><circle cx="200" cy="160" r="26" fill="#e2462a"/><circle cx="200" cy="160" r="20" fill="#f26b4f"/><path d="M200 140v40M180 160h40M186 146l28 28M214 146l-28 28" stroke="#ffd2c4" stroke-width="2"/></g>
+        <g><circle cx="128" cy="150" r="24" fill="#fff"/><circle cx="128" cy="150" r="12" fill="#f6b519"/></g>
+        <g><ellipse cx="176" cy="216" rx="26" ry="18" fill="#7cb342"/><ellipse cx="176" cy="216" rx="20" ry="13" fill="#cde58a"/><circle cx="176" cy="216" r="7" fill="#8d5a2b"/></g>
+        <g fill="#e8c48a"><circle cx="100" cy="230" r="7"/><circle cx="114" cy="240" r="7"/><circle cx="92" cy="246" r="7"/><circle cx="230" cy="110" r="7"/><circle cx="242" cy="124" r="7"/></g>
+        <g fill="#f3e6c4"><circle cx="160" cy="110" r="3"/><circle cx="168" cy="118" r="3"/><circle cx="152" cy="120" r="3"/><circle cx="175" cy="106" r="3"/><circle cx="146" cy="104" r="3"/><circle cx="84" cy="140" r="3"/><circle cx="92" cy="132" r="3"/></g>
+      </svg>
+    </div>
+  </div>
+  <div class="ticket wrap" id="ticket"></div>
+</section>
+
+<div class="mq-wrap" aria-hidden="true"><div class="marquee"><div class="marquee-track" id="marquee"></div></div></div>
+
+<main class="wrap">
+  <section id="packages" class="block">
+    <div class="block-head reveal">
+      <h2 id="pkgTitle"></h2>
+      <p class="lead" id="pkgLead"></p>
+    </div>
+    <div class="pkgs" id="pkgList"></div>
+  </section>
+
+  <section id="menu" class="block">
+    <div class="block-head reveal">
+      <h2 id="menuTitle"></h2>
+      <p class="lead" id="menuLead"></p>
+    </div>
+    <div class="chips" id="chips" role="group"></div>
+    <div id="menuList" class="menu"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap" id="foot"></div>
+</footer>
+
+<div class="cartbar" id="cartbar" hidden></div>
+
+<dialog id="pkgDlg" class="dlg sheet" aria-labelledby="pkgDlgTitle"></dialog>
+<dialog id="cartDlg" class="dlg full" aria-labelledby="cartDlgTitle"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="menu.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
