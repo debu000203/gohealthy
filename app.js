@@ -39,7 +39,7 @@ const T = {
     menuTitle: 'Menu', all: 'All',
     days: '{n} days', kcal: '{n} kcal', perDay: 'per day',
     add: 'Add', choose: 'Choose', priceSoon: 'Price coming soon', priceCall: 'We will call you with the price',
-    viewOrder: 'View your order', nItems: '{n} items', oneItem: '1 item',
+    viewOrder: 'View order', clearOrder: 'Clear order', cleared: 'Order cleared', undo: 'Undo', nItems: '{n} items', oneItem: '1 item',
     added: 'Added to your order',
     startDate: 'When do you want it to start?',
     goal: 'Your goal', goalLose: 'Lose weight', goalMuscle: 'Build muscle', goalHealthy: 'Stay healthy',
@@ -86,7 +86,7 @@ const T = {
     menuTitle: 'মেনু', all: 'সব',
     days: '{n} দিন', kcal: '{n} ক্যালরি', perDay: 'প্রতিদিন',
     add: 'যোগ করুন', choose: 'বেছে নিন', priceSoon: 'দাম শিগগিরই জানানো হবে', priceCall: 'দাম জানাতে আমরা আপনাকে ফোন করব',
-    viewOrder: 'আপনার অর্ডার দেখুন', nItems: '{n}টি আইটেম', oneItem: '১টি আইটেম',
+    viewOrder: 'অর্ডার দেখুন', clearOrder: 'অর্ডার মুছুন', cleared: 'অর্ডার মুছে ফেলা হয়েছে', undo: 'ফিরিয়ে আনুন', nItems: '{n}টি আইটেম', oneItem: '১টি আইটেম',
     added: 'অর্ডারে যোগ হয়েছে',
     startDate: 'কবে থেকে শুরু করতে চান?',
     goal: 'আপনার লক্ষ্য', goalLose: 'ওজন কমানো', goalMuscle: 'মাসল বাড়ানো', goalHealthy: 'সুস্থ থাকা',
@@ -293,7 +293,7 @@ function renderCartBar(bump) {
   const wasHidden = bar.hidden;
   bar.hidden = false;
   const label = esc(t('viewOrder')), amt = esc(tk(totals().total));
-  if (wasHidden || !bar.firstElementChild) bar.innerHTML = `<button type="button" data-act="cart"><span class="n"></span><span class="lbl"></span><span class="amt"></span></button>`;
+  if (wasHidden || !bar.firstElementChild) bar.innerHTML = `<div class="cb"><button type="button" class="cb-main" data-act="cart"><span class="n"></span><span class="lbl"></span><span class="amt"></span></button><button type="button" class="cb-x" data-act="clear" aria-label="${esc(t('clearOrder'))}" title="${esc(t('clearOrder'))}">×</button></div>`;
   bar.querySelector('.n').textContent = num(n);
   bar.querySelector('.lbl').innerHTML = label;
   bar.querySelector('.amt').innerHTML = amt;
@@ -317,9 +317,22 @@ function refreshQty(id) {
   if (s) s.innerHTML = stepper(id, qtyOf(id));
 }
 
-function toast(msg) {
-  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
-  clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1800);
+function toast(msg, action) {
+  const el = $('#toast');
+  el.classList.toggle('act', !!action);
+  if (action) {
+    el.innerHTML = `<span>${esc(msg)}</span><button type="button">${esc(action.label)}</button>`;
+    el.querySelector('button').onclick = () => { action.fn(); el.classList.remove('on', 'act'); };
+  } else el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on', 'act'), action ? 5000 : 1800);
+}
+
+function clearOrder() {
+  const saved = cart.slice(), savedCode = code;
+  cart = []; code = null; codeMsg = ''; save();
+  renderCartBar(); DATA.items.forEach(i => refreshQty(i.id));
+  toast(t('cleared'), { label: t('undo'), fn: () => { cart = saved; code = savedCode; save(); renderCartBar(); DATA.items.forEach(i => refreshQty(i.id)); } });
 }
 
 function changeQty(id, d, el) {
@@ -644,11 +657,12 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b) { const card = e.target.closest('.pkg'); if (card) card.querySelector('[data-act=pkg]').click(); return; }
   const id = b.dataset.id, act = b.dataset.act;
-  if (act === 'lang') { lang = lang === 'bn' ? 'en' : 'bn'; store.set('gh-lang', lang); renderAll(); if ($('#cartDlg').open) renderCart(); }
+  if (act === 'lang') { lang = lang === 'bn' ? 'en' : 'bn'; store.set('gh-lang', lang); $('#cartbar').innerHTML = ''; renderAll(); if ($('#cartDlg').open) renderCart(); }
   else if (act === 'inc' || act === 'dec') { const inDlg = !!b.closest('#cartDlg'); if (act === 'inc' && !inDlg) setTimeout(() => fly(document.querySelector('#q-' + CSS.escape(id) + ' .step') || b), 0); changeQty(id, act === 'inc' ? 1 : -1); if (inDlg) renderCart(); }
   else if (act === 'cat') { cat = id; renderMenu(); }
   else if (act === 'pkg') openPkg(id);
   else if (act === 'cart') openCart();
+  else if (act === 'clear') clearOrder();
   else if (act === 'close') b.closest('dialog').close();
   else if (act === 'remove') { const l = cart.find(x => x.key === b.dataset.key); cart = cart.filter(x => x !== l); save(); renderCartBar(); if (l && l.kind === 'item') refreshQty(l.id); renderCart(); }
   else if (act === 'code') { const c = validCode(F.code || ''); code = c; codeMsg = c ? t('codeOk') : t('codeBad'); renderCart(); }
