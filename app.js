@@ -1,6 +1,7 @@
 (() => {
 'use strict';
 const C = window.SITE, M = window.MENU;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DATA = { categories: M.categories, items: M.items, packages: M.packages, codes: M.codes };
 const $ = s => document.querySelector(s);
 
@@ -45,6 +46,7 @@ const T = {
     kcalDay: 'How many calories a day?', kcalHint: 'Write a number, or leave it empty if you are not sure.',
     allergy: 'Foods you cannot eat (allergies)', allergyHint: 'Optional',
     addToOrder: 'Add to order',
+    swipe: 'Swipe or tap the arrows to see more', prevPkg: 'Previous package', nextPkg: 'Next package', payHalfShort: 'Pay half ({a}) to start, the rest on the first delivery.',
     yourOrder: 'Your order', empty: 'Your order is empty.', browse: 'See the menu',
     remove: 'Remove', starts: 'Starts {d}',
     details: 'Your details', name: 'Your name', phone: 'Phone number', phoneHint: 'We call this number if we need to.',
@@ -91,6 +93,7 @@ const T = {
     kcalDay: 'প্রতিদিন কত ক্যালরি?', kcalHint: 'একটি সংখ্যা লিখুন, না জানলে খালি রাখুন।',
     allergy: 'যেসব খাবার খেতে পারেন না (অ্যালার্জি)', allergyHint: 'ঐচ্ছিক',
     addToOrder: 'অর্ডারে যোগ করুন',
+    swipe: 'আরও দেখতে সোয়াইপ করুন বা তীরে চাপুন', prevPkg: 'আগের প্যাকেজ', nextPkg: 'পরের প্যাকেজ', payHalfShort: 'শুরু করতে অর্ধেক ({a}) দিন, বাকিটা প্রথম ডেলিভারিতে।',
     yourOrder: 'আপনার অর্ডার', empty: 'আপনার অর্ডারে এখনো কিছু নেই।', browse: 'মেনু দেখুন',
     remove: 'বাদ দিন', starts: 'শুরু {d}',
     details: 'আপনার তথ্য', name: 'আপনার নাম', phone: 'ফোন নম্বর', phoneHint: 'দরকার হলে আমরা এই নম্বরে ফোন করব।',
@@ -329,17 +332,24 @@ function changeQty(id, d, el) {
   if (d > 0 && l.qty === 1 && !document.querySelector('#cartDlg[open]')) toast(t('added'));
 }
 
-/* ---------- package dialog ---------- */
-function openPkg(id) {
-  const p = findPkg(id); if (!p) return;
-  const dlg = $('#pkgDlg');
+/* ---------- package card deck ---------- */
+let deckIdx = 0;
+const pkgColor = i => 'c' + (i % 4);
+
+function deckCard(p, i) {
+  const n = DATA.packages.length;
   const start = days(1, C.packageStartDays);
-  dlg.innerHTML = `<form method="dialog" id="pkgForm">
-    <div class="dlg-head"><h2 id="pkgDlgTitle">${esc(L(p, 'name'))}</h2><button class="x" type="button" data-act="close" aria-label="${esc(t('close'))}">×</button></div>
-    <div class="dlg-body">
-      ${L(p, 'desc') ? `<p>${esc(L(p, 'desc'))}</p>` : ''}
-      <div class="chipline">${p.days ? `<span>${esc(t('days', { n: num(p.days) }))}</span>` : ''}${L(p, 'meals') ? `<span>${esc(L(p, 'meals'))}</span>` : ''}</div>
-      <p class="price" style="margin-top:10px">${hasPrice(p) ? esc(tk(p.price)) : esc(p.custom ? t('priceCall') : t('priceSoon'))}</p>
+  return `<article class="pcard ${pkgColor(i)}" id="pcard">
+    <div class="pc-top">
+      <span class="pc-no">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span>
+      <span class="pc-sticker">${p.days ? `<b>${esc(num(p.days))}</b><small>${esc(t('days', { n: '' }).trim())}</small>` : '<b class="star">✺</b>'}</span>
+    </div>
+    <h2 class="pc-name" id="pkgDlgTitle">${esc(L(p, 'name'))}</h2>
+    ${L(p, 'desc') ? `<p class="pc-desc">${esc(L(p, 'desc'))}</p>` : ''}
+    <div class="pc-chips">${L(p, 'meals') ? `<span>${esc(L(p, 'meals'))}</span>` : ''}${p.kcal ? `<span>${esc(t('kcal', { n: num(p.kcal) }))}</span>` : ''}</div>
+    <div class="pc-price">${hasPrice(p) ? esc(tk(p.price)) : `<span class="soft">${esc(p.custom ? t('priceCall') : t('priceSoon'))}</span>`}</div>
+    ${hasPrice(p) ? `<p class="pc-note">${esc(t('payHalfShort', { a: tk(Math.round(p.price * C.packageAdvance)) }))}</p>` : ''}
+    <form class="pc-form" id="pkgForm">
       <label class="f">${esc(t('startDate'))}
         <select name="start" required>${start.map(d => `<option value="${ymd(d)}">${esc(dayName(d))}</option>`).join('')}</select></label>
       ${p.custom ? `
@@ -349,17 +359,101 @@ function openPkg(id) {
         <input type="number" name="kcal" inputmode="numeric" min="800" max="5000" step="50" placeholder="1800"></label>
       <label class="f">${esc(t('allergy'))}<small>${esc(t('allergyHint'))}</small>
         <input type="text" name="allergy" autocomplete="off"></label>` : ''}
-      <button class="btn full" type="submit" style="margin-top:20px">${esc(t('addToOrder'))}</button>
-    </div></form>`;
-  dlg.querySelector('#pkgForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const line = { kind: 'package', id, qty: 1, start: fd.get('start'), key: id + '-' + Date.now() };
-    if (p.custom) line.custom = { goal: fd.get('goal'), kcal: fd.get('kcal'), allergy: String(fd.get('allergy') || '').trim() };
-    cart.push(line); save(); renderCartBar(true); dlg.close(); toast(t('added'));
-  });
-  dlg.showModal();
+      <button class="btn full pc-add" type="submit">${esc(t('addToOrder'))}</button>
+    </form>
+  </article>`;
 }
+
+function renderDeck(enter) {
+  const dlg = $('#pkgDlg'), n = DATA.packages.length, p = DATA.packages[deckIdx];
+  dlg.innerHTML = `<div class="deck">
+    <div class="deck-top"><span class="deck-hint">${esc(t('swipe'))}</span>
+      <button class="x" type="button" data-act="close" aria-label="${esc(t('close'))}">×</button></div>
+    <div class="stack">
+      <div class="ghost g2 ${pkgColor(deckIdx + 2)}" aria-hidden="true"></div>
+      <div class="ghost g1 ${pkgColor(deckIdx + 1)}" aria-hidden="true"></div>
+      ${deckCard(p, deckIdx)}
+    </div>
+    <div class="deck-nav">
+      <button type="button" class="nav-btn" data-deck="-1" aria-label="${esc(t('prevPkg'))}">‹</button>
+      <span class="dots" aria-hidden="true">${DATA.packages.map((_, i) => `<i class="${i === deckIdx ? 'on' : ''}"></i>`).join('')}</span>
+      <button type="button" class="nav-btn" data-deck="1" aria-label="${esc(t('nextPkg'))}">›</button>
+    </div></div>`;
+  const card = $('#pcard');
+  card.querySelector('#pkgForm').addEventListener('submit', e => addPkg(e, p));
+  dlg.querySelectorAll('[data-deck]').forEach(b => b.addEventListener('click', () => go(+b.dataset.deck)));
+  drag(card);
+  if (!reduce && card.animate) {
+    const from = enter === 'next' ? 'translateX(70%) rotate(10deg)' : enter === 'prev' ? 'translateX(-70%) rotate(-10deg)' : 'translateY(40px) scale(.9)';
+    card.animate([{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+}
+
+function addPkg(e, p) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const line = { kind: 'package', id: p.id, qty: 1, start: fd.get('start'), key: p.id + '-' + Date.now() };
+  if (p.custom) line.custom = { goal: fd.get('goal'), kcal: fd.get('kcal'), allergy: String(fd.get('allergy') || '').trim() };
+  cart.push(line); save();
+  const card = $('#pcard'), dlg = $('#pkgDlg');
+  const done = () => { dlg.close(); renderCartBar(true); toast(t('added')); };
+  if (!reduce && card.animate) card.animate([{ transform: 'none' }, { transform: 'translateY(-30px) scale(1.03)', offset: 0.3 }, { transform: 'translateY(120%) scale(.6)', opacity: 0 }], { duration: 450, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).onfinish = done;
+  else done();
+}
+
+let flying = false;
+function go(d, fromX = 0) {
+  if (flying) return;
+  const n = DATA.packages.length, card = $('#pcard');
+  const next = () => { flying = false; deckIdx = (deckIdx + d + n) % n; renderDeck(d > 0 ? 'next' : 'prev'); };
+  if (reduce || !card || !card.animate) return next();
+  flying = true;
+  const out = d > 0 ? -1 : 1;
+  card.animate([{ transform: `translateX(${fromX}px) rotate(${fromX / 18}deg)` }, { transform: `translateX(${out * 130}%) rotate(${out * 22}deg)`, opacity: 0 }],
+    { duration: 300, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' }).onfinish = next;
+}
+
+function drag(card) {
+  let sx = 0, sy = 0, dx = 0, mode = '', id = null, t0 = 0;
+  card.addEventListener('pointerdown', e => {
+    if (e.target.closest('input,select,textarea,button,label') || e.button > 0) return;
+    sx = e.clientX; sy = e.clientY; dx = 0; mode = 'wait'; id = e.pointerId; t0 = Date.now();
+  });
+  card.addEventListener('pointermove', e => {
+    if (e.pointerId !== id || !mode) return;
+    const mx = e.clientX - sx, my = e.clientY - sy;
+    if (mode === 'wait') {
+      if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) { mode = 'drag'; card.setPointerCapture(id); card.classList.add('dragging'); }
+      else if (Math.abs(my) > 8) { mode = ''; return; }
+      else return;
+    }
+    dx = mx;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+  });
+  const end = e => {
+    if (e.pointerId !== id) return;
+    const was = mode; mode = ''; id = null;
+    if (was !== 'drag') return;
+    card.classList.remove('dragging');
+    const fast = Math.abs(dx) / Math.max(1, Date.now() - t0) > 0.5;
+    if (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 30)) { go(dx < 0 ? 1 : -1, dx); return; }
+    card.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1)'; card.style.transform = '';
+    setTimeout(() => { card.style.transition = ''; }, 360);
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+
+function openPkg(id) {
+  deckIdx = Math.max(0, DATA.packages.findIndex(p => p.id === id));
+  $('#pkgDlg').className = 'deck-dlg';
+  renderDeck('in');
+  $('#pkgDlg').showModal();
+}
+$('#pkgDlg').addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea')) return;
+  if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+});
 
 /* ---------- cart and checkout ---------- */
 function lineHtml(l) {
@@ -616,7 +710,6 @@ async function loadSheet() {
 }
 
 /* ---------- motion ---------- */
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const io = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
 function observe() { document.querySelectorAll('.reveal:not(.in)').forEach(el => io ? io.observe(el) : el.classList.add('in')); }
 
