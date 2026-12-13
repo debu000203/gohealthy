@@ -90,7 +90,7 @@ html:lang(bn) h2{font-size:clamp(30px,7vw,46px);line-height:1.15}
 .lead{color:var(--muted);margin:0 0 8px;font-size:17px}
 
 /* packages */
-.pkgs{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,300px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 16px 18px;margin:0 -16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.pkgs{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,300px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding:18px 16px 18px;margin:0 -16px;scrollbar-width:none;overscroll-behavior-x:contain}
 .pkgs::-webkit-scrollbar{display:none}
 @media(min-width:760px){.pkgs{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible;margin:0;padding:18px 0 0}}
 @media(min-width:1040px){.pkgs{grid-template-columns:repeat(4,1fr)}}
